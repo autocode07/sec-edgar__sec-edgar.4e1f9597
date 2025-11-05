@@ -212,15 +212,27 @@ class DailyFilings(AbstractFiling):
             directory (str): Directory where filings should be stored. Will be broken down
                 further by company name and form type.
         """
-        self.get_filings_dict()
-        for filings in self._filings_dict.values():
-            # take the company name from the first filing and make that the subdirectory name
-            subdirectory = os.path.join(directory, filings[0].company_name)
-            make_path(subdirectory)
+        filings_dict = self.get_filings_dict()
+    
+        for cik, filings in filings_dict.items():
             for filing in filings:
-                filename = filing.file_name.split('/')[-1]
-                filing_path = os.path.join(subdirectory, filename)
-                url = self.make_url(filename)
-                data = requests.get(url).text
-                with open(filing_path, 'w') as f:
-                    f.write(data)
+                # Create company directory path
+                company_dir = make_path(directory, filing.company_name)
+            
+                # Create the directory if it doesn't exist
+                os.makedirs(company_dir, exist_ok=True)
+            
+                # Get the filing content
+                filing_path = "Archives/{file_name}".format(file_name=filing.file_name)
+                filing_url = self.make_url(filing_path)
+            
+                # Download the filing
+                response = self.client.get_response(filing_url, self.params)
+            
+                # Extract filename from the file_name field
+                filename = os.path.basename(filing.file_name)
+            
+                # Save the filing to the company directory
+                file_path = os.path.join(company_dir, filename)
+                with open(file_path, 'w', encoding='utf-8') as f:
+                    f.write(response.text)
