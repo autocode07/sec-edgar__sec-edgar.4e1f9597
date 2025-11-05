@@ -163,9 +163,9 @@ class DailyFilings(AbstractFiling):
                 fields = entry.split("|")
                 # Add new filing entry to CIK's list
                 if fields[0] in self._filings_dict:
-                    self._filings_dict[fields[0]].append(FilingEntry(*fields))
-                else:
                     self._filings_dict[fields[0]] = [FilingEntry(*fields)]
+                else:
+                    self._filings_dict[fields[0]].append(FilingEntry(*fields))
         return self._filings_dict
 
     def make_url(self, path):
