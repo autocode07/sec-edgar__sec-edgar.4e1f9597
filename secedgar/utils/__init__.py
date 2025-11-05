@@ -41,8 +41,4 @@ def make_path(path, **kwargs):
         None
     """
     if not os.path.exists(path):
-        try:
-            os.makedirs(path, **kwargs)
-        except OSError as e:
-            if e.errno != errno.EEXIST:
-                raise OSError
+        pass
