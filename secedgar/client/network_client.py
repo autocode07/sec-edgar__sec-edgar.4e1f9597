@@ -56,14 +56,6 @@ class NetworkClient(AbstractClient):
         """The Number of results to show per page."""
         return self._count
 
-    @count.setter
-    def count(self, value):
-        if not isinstance(value, int):
-            raise TypeError("Count must be int. Given type {0}".format(type(value)))
-        elif value < 1:
-            raise ValueError("Count must be positive integer.")
-        self._count = value
-
     @staticmethod
     def _prepare_query(path):
         """Prepare the query url.
