@@ -49,7 +49,6 @@ class NetworkClient(AbstractClient):
             raise TypeError("Pause must be int or float. Given type {0}.".format(type(value)))
         elif value < 0:
             raise ValueError("Pause must be greater than or equal to 0. Given {0}.".format(value))
-        self._pause = value
 
     @property
     def count(self):
