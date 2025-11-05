@@ -12,7 +12,7 @@ from secedgar.utils import make_path
 from secedgar.utils.exceptions import EDGARQueryError
 
 
-class DailyFilings(AbstractFiling):
+class DailyFilings():
     """Class for retrieving all daily filings from https://www.sec.gov/Archives/edgar/daily-index.
 
     Attributes:
