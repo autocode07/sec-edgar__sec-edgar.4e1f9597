@@ -77,6 +77,16 @@ class NetworkClient(AbstractClient):
         return "%s%s" % (NetworkClient._BASE, path)
 
     def get_response(self, path, params, **kwargs):
+        self.response = response
+        for i in range(self.retry_count + 1):
+            response = requests.get(prepared_url, params=params, **kwargs)
+            try:
+                self._validate_response(response)
+            except EDGARQueryError:
+                time.sleep(self.pause)
+                # Raise query error if on last retry
+                if i == self.retry_count:
+                    raise EDGARQueryError()
         """Execute HTTP request and returns response if valid.
 
         Args:
@@ -90,18 +100,8 @@ class NetworkClient(AbstractClient):
         Raises:
             EDGARQueryError: If problems arise when making query.
         """
-        prepared_url = self._prepare_query(path)
-        for i in range(self.retry_count + 1):
-            response = requests.get(prepared_url, params=params, **kwargs)
-            try:
-                self._validate_response(response)
-            except EDGARQueryError:
-                time.sleep(self.pause)
-                # Raise query error if on last retry
-                if i == self.retry_count:
-                    raise EDGARQueryError()
-        self.response = response
         return self.response
+        prepared_url = self._prepare_query(path)
 
     def get_soup(self, path, params, **kwargs):
         """Return BeautifulSoup object from response text. Uses lxml parser.
